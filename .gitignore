@@ -1,0 +1,14 @@
+﻿.vs/
+bin/
+obj/
+*.user
+*.suo
+*.vsidx
+*.log
+*.cache
+.vscode/
+[Tt]emp/
+[Bb]uild/
+packages/
+wwwroot/lib/
+appsettings.Development.json

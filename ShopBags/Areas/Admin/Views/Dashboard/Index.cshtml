@@ -1,0 +1,117 @@
+﻿@model ShopBags.Areas.Admin.ViewModels.AdminDashboardVm
+@{
+    ViewData["Title"] = "Dashboard";
+    string VND(decimal n) => n.ToString("N0") + "₫";
+}
+
+<section class="max-w-7xl mx-auto px-6 py-10 space-y-8">
+    <div class="flex items-center justify-between">
+        <h1 class="text-3xl font-bold">Dashboard</h1>
+        <div class="flex gap-3">
+            <a asp-area="Admin" asp-controller="Products" asp-action="Index"
+               class="px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700">Quản lý sản phẩm</a>
+            <a asp-area="Admin" asp-controller="Users" asp-action="Index"
+               class="px-4 py-2 rounded-lg bg-slate-200 hover:bg-slate-300">Quản lý tài khoản</a>
+        </div>
+    </div>
+
+    <!-- Stat cards -->
+    <div class="grid md:grid-cols-3 gap-6">
+        <div class="p-6 bg-white rounded-xl shadow">
+            <div class="text-sm text-slate-500 mb-1">Tổng sản phẩm</div>
+            <div class="text-3xl font-bold">@Model.TotalProducts</div>
+            <div class="mt-2 text-sm text-slate-500">Hết hàng: <b class="text-rose-600">@Model.OutOfStock</b> • Tồn ít (≤5): <b class="text-amber-600">@Model.LowStock</b></div>
+        </div>
+
+        <div class="p-6 bg-white rounded-xl shadow">
+            <div class="text-sm text-slate-500 mb-1">Người dùng</div>
+            <div class="text-3xl font-bold">@Model.TotalUsers</div>
+            <div class="mt-2 text-sm text-slate-500">Admin: <b>@Model.Admins</b> • Khách: <b>@Model.Customers</b></div>
+        </div>
+
+        <div class="p-6 bg-white rounded-xl shadow">
+            <div class="text-sm text-slate-500 mb-1">Tác vụ nhanh</div>
+            <div class="flex flex-wrap gap-3 mt-2">
+                <a asp-area="Admin" asp-controller="Products" asp-action="Index"
+                   class="px-3 py-2 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 text-sm">Thêm sản phẩm</a>
+                <a asp-area="Admin" asp-controller="Orders" asp-action="Index"
+                   class="px-3 py-2 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 text-sm">Xem đơn hàng</a>
+                <a asp-area="Admin" asp-controller="Users" asp-action="Index"
+                   class="px-3 py-2 rounded-lg bg-amber-500 text-white hover:bg-amber-600 text-sm">Người dùng mới</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2 columns -->
+    <div class="grid lg:grid-cols-3 gap-6">
+        <!-- Newest products -->
+        <div class="lg:col-span-2 p-6 bg-white rounded-xl shadow">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-xl font-semibold">Sản phẩm mới</h2>
+                <a asp-area="Admin" asp-controller="Products" asp-action="Index" class="text-blue-600 hover:underline">Xem tất cả →</a>
+            </div>
+            <div class="grid md:grid-cols-3 gap-4">
+                @foreach (var p in Model.NewestProducts)
+                {
+                    <div class="border rounded-xl p-4 hover:shadow transition">
+                        <img src="@(!string.IsNullOrWhiteSpace(p.ImageUrl) ? p.ImageUrl : "/images/tote.png")"
+                             class="h-28 w-full object-contain mb-3" alt="@p.Name" />
+                        <div class="font-semibold line-clamp-1" title="@p.Name">@p.Name</div>
+                        <div class="text-rose-600 font-bold">@p.Price.ToString("N0")₫</div>
+                        <div class="text-xs text-slate-500 mt-1">Tồn: @p.Stock</div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Low stock -->
+        <div class="p-6 bg-white rounded-xl shadow">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-xl font-semibold">Cảnh báo tồn kho (≤5)</h2>
+            </div>
+            <div class="space-y-3 max-h-[420px] overflow-auto pr-1">
+                @if (!Model.LowStockProducts.Any())
+                {
+                    <div class="text-sm text-slate-500">Không có sản phẩm tồn thấp.</div>
+                }
+                else
+                {
+                    @foreach (var p in Model.LowStockProducts)
+                    {
+                        <div class="flex items-center justify-between border rounded-lg p-3">
+                            <div class="flex items-center gap-3">
+                                <img src="@(!string.IsNullOrWhiteSpace(p.ImageUrl) ? p.ImageUrl : "/images/tote.png")"
+                                     class="h-10 w-10 object-contain" />
+                                <div>
+                                    <div class="font-medium leading-5 line-clamp-1" title="@p.Name">@p.Name</div>
+                                    <div class="text-xs text-slate-500">@p.Price.ToString("N0")₫</div>
+                                </div>
+                            </div>
+                            <div class="text-sm">
+                                <span class="px-2 py-1 rounded bg-amber-100 text-amber-700">Tồn: @p.Stock</span>
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Latest users -->
+    <div class="p-6 bg-white rounded-xl shadow">
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="text-xl font-semibold">Người dùng mới</h2>
+            <a asp-area="Admin" asp-controller="Users" asp-action="Index" class="text-blue-600 hover:underline">Quản lý tài khoản →</a>
+        </div>
+        <div class="grid md:grid-cols-3 gap-4">
+            @foreach (var u in Model.LatestUsers)
+            {
+                <div class="border rounded-xl p-4">
+                    <div class="font-semibold">@u.Username</div>
+                    <div class="text-sm text-slate-500">@u.Email</div>
+                    <div class="mt-2 text-xs text-slate-400">#@u.Id</div>
+                </div>
+            }
+        </div>
+    </div>
+</section>

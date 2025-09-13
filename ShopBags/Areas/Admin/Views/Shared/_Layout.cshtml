@@ -1,0 +1,71 @@
+﻿@{
+    Layout = null;
+    string ctrl = (ViewContext.RouteData.Values["controller"]?.ToString() ?? "").ToLowerInvariant();
+    string action = (ViewContext.RouteData.Values["action"]?.ToString() ?? "").ToLowerInvariant();
+
+    string Active(string c) => ctrl == c.ToLowerInvariant()
+        ? "text-pink-300 underline underline-offset-4"
+        : "hover:text-pink-300";
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Admin | BagShop</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+<body class="bg-slate-50 text-slate-800">
+    <header class="bg-slate-900 text-white sticky top-0 z-50 shadow">
+        <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+            <a asp-area="" asp-controller="Home" asp-action="Index"
+               class="text-xl font-bold flex items-center gap-2">
+                <span class="text-pink-400 text-2xl">👜</span> <span>BagShop • Admin</span>
+            </a>
+
+            <nav class="hidden md:flex gap-6 text-sm font-medium">
+                <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="@Active("dashboard")">Dashboard</a>
+                <a asp-area="Admin" asp-controller="Products" asp-action="Index" class="@Active("products")">Quản lý sản phẩm</a>
+                <a asp-area="Admin" asp-controller="Orders" asp-action="Index" class="@Active("orders")">Quản lý giỏ hàng</a>
+                <a asp-area="Admin" asp-controller="Users" asp-action="Index" class="@Active("users")">Quản lý tài khoản</a>
+            </nav>
+
+            <div class="flex items-center gap-3">
+                <span class="px-4 py-2 rounded-lg bg-white/10">
+                    Xin chào, <strong>@User.Identity?.Name</strong>
+                </span>
+
+                <!-- Logout dùng POST + AntiForgery -->
+                <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="px-4 py-2 rounded-lg bg-red-500 hover:bg-red-600">
+                        Đăng xuất
+                    </button>
+                </form>
+            </div>
+        </div>
+    </header>
+
+    <main class="min-h-[70vh] max-w-6xl mx-auto px-6 py-6">
+        @* Thông báo chung *@
+        @if (TempData["msg"] is string msg && !string.IsNullOrWhiteSpace(msg))
+        {
+            <div class="mb-4 rounded-lg bg-emerald-50 text-emerald-700 px-4 py-3 border border-emerald-200">
+                @msg
+            </div>
+        }
+
+        @RenderBody()
+    </main>
+
+    <footer class="bg-slate-900 text-slate-300 mt-12">
+        <div class="max-w-6xl mx-auto px-6 py-6 text-sm">
+            © @DateTime.Now.Year BagShop Admin
+        </div>
+    </footer>
+
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

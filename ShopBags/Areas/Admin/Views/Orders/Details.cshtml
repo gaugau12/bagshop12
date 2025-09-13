@@ -1,0 +1,85 @@
+﻿@model ShopBags.Models.Order
+@{
+    ViewData["Title"] = $"Đơn hàng #{Model.Id}";
+    string Badge(ShopBags.Models.OrderStatus s) => s switch
+    {
+        ShopBags.Models.OrderStatus.Pending => "bg-amber-100 text-amber-700",
+        ShopBags.Models.OrderStatus.Confirmed => "bg-blue-100 text-blue-700",
+        ShopBags.Models.OrderStatus.Shipping => "bg-indigo-100 text-indigo-700",
+        ShopBags.Models.OrderStatus.Completed => "bg-emerald-100 text-emerald-700",
+        ShopBags.Models.OrderStatus.Cancelled => "bg-rose-100 text-rose-700",
+        _ => "bg-slate-100 text-slate-700"
+    };
+}
+<section class="max-w-6xl mx-auto px-6 py-10 space-y-6">
+    <div class="flex items-center justify-between">
+        <h1 class="text-2xl font-bold">Đơn hàng #@Model.Id</h1>
+        <span class="px-3 py-1 rounded @Badge(Model.Status)">@Model.Status</span>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-6">
+        <div class="bg-white rounded-xl shadow p-6 md:col-span-2">
+            <h2 class="font-semibold mb-4">Sản phẩm</h2>
+            <div class="overflow-x-auto">
+                <table class="min-w-full">
+                    <thead>
+                        <tr class="text-left text-sm text-slate-500 border-b">
+                            <th class="p-3">Hình</th>
+                            <th class="p-3">Tên</th>
+                            <th class="p-3">Giá</th>
+                            <th class="p-3">SL</th>
+                            <th class="p-3">Thành tiền</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-sm">
+                        @foreach (var i in Model.Items)
+                        {
+                            var img = !string.IsNullOrWhiteSpace(i.ImageUrl) ? i.ImageUrl : "/images/tote.png";
+                            <tr class="border-b last:border-none">
+                                <td class="p-3">
+                                    <img src="@img" class="h-12 w-12 object-contain rounded border" />
+                                </td>
+                                <td class="p-3">@i.ProductName</td>
+                                <td class="p-3">@i.Price.ToString("N0")₫</td>
+                                <td class="p-3">@i.Quantity</td>
+                                <td class="p-3">@((i.Price * i.Quantity).ToString("N0"))₫</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="mt-4 text-right font-semibold">
+                Tổng: @Model.Total.ToString("N0")₫
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow p-6">
+            <h2 class="font-semibold mb-4">Thông tin đơn</h2>
+            <div class="space-y-2 text-sm">
+                <div><b>Khách:</b> @Model.CustomerName</div>
+                <div><b>Điện thoại:</b> @Model.Phone</div>
+                <div><b>Địa chỉ:</b> @Model.Address</div>
+                @if (!string.IsNullOrWhiteSpace(Model.Note))
+                {
+                    <div><b>Ghi chú:</b> @Model.Note</div>
+                }
+                <div><b>Tạo lúc:</b> @Model.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</div>
+            </div>
+
+            <form asp-action="UpdateStatus" method="post" class="mt-6 space-y-3">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.Id" />
+                <label class="block text-sm font-medium">Cập nhật trạng thái</label>
+                <select name="status" class="w-full px-3 py-2 border rounded-lg">
+                    @foreach (var s in Enum.GetValues(typeof(ShopBags.Models.OrderStatus)))
+                    {
+                        <option value="@((int)s)" selected="@(Model.Status.Equals(s))">@s</option>
+                    }
+                </select>
+                <button type="submit" class="px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700">
+                    Lưu trạng thái
+                </button>
+            </form>
+        </div>
+    </div>
+</section>

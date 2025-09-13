@@ -1,0 +1,38 @@
+﻿@model LoginVm
+@{
+    ViewData["Title"] = "Đăng nhập";
+}
+<section class="max-w-md mx-auto px-6 py-10">
+    <h1 class="text-2xl font-bold mb-6">Đăng nhập</h1>
+
+    <form asp-action="Login" method="post" class="space-y-4">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="ReturnUrl" />
+
+        <div>
+            <label class="block text-sm font-medium">Username hoặc Email</label>
+            <input asp-for="UsernameOrEmail" class="w-full border rounded-lg px-3 py-2" />
+            <span asp-validation-for="UsernameOrEmail" class="text-red-600 text-sm"></span>
+        </div>
+
+        <div>
+            <label class="block text-sm font-medium">Mật khẩu</label>
+            <input asp-for="Password" type="password" class="w-full border rounded-lg px-3 py-2" />
+            <span asp-validation-for="Password" class="text-red-600 text-sm"></span>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <input asp-for="RememberMe" type="checkbox" class="h-4 w-4" />
+            <label asp-for="RememberMe" class="text-sm">Ghi nhớ đăng nhập</label>
+        </div>
+
+        <button type="submit" class="px-5 py-2 rounded-lg bg-blue-600 text-white">Đăng nhập</button>
+        <a asp-action="Register" class="ml-3 text-sm text-blue-600">Chưa có tài khoản? Đăng ký</a>
+    </form>
+
+    <partial name="_ValidationScriptsPartial" />
+    @section Scripts {
+        <partial name="_ValidationScriptsPartial" />
+    }
+
+</section>

@@ -1,0 +1,40 @@
+﻿@model ShopBags.Models.Product
+@{
+    ViewData["Title"] = Model?.Name ?? "Chi tiết sản phẩm";
+    var imgUrl = !string.IsNullOrWhiteSpace(Model?.ImageUrl) ? Model!.ImageUrl : "/images/tote.png";
+}
+
+<section class="max-w-6xl mx-auto px-6 py-10 grid md:grid-cols-2 gap-10">
+    <div class="bg-white rounded-xl shadow p-6">
+        <img src="@imgUrl" alt="@Model?.Name" class="w-full h-96 object-contain" />
+    </div>
+
+    <div>
+        <h1 class="text-3xl font-bold mb-3">@Model?.Name</h1>
+        <div class="text-rose-600 text-2xl font-extrabold mb-4">
+            @Model?.Price.ToString("N0")₫
+        </div>
+
+        <p class="text-gray-600 mb-6">
+            @(string.IsNullOrWhiteSpace(Model?.Description) ? "Sản phẩm của BagShop." : Model!.Description)
+        </p>
+
+        <div class="flex items-center gap-4 mb-6">
+            <span class="text-sm text-gray-500">
+                @(Model?.Stock > 0 ? $"Tồn kho: {Model.Stock}" : "Chờ nhập thêm")
+            </span>
+        </div>
+
+        <div class="flex gap-4">
+            <!-- Thêm vào giỏ: POST /Cart/Add -> CartController.Add sẽ redirect sang /Cart -->
+            <form asp-controller="Cart" asp-action="Add" method="post" class="flex items-center gap-3">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model!.Id" />
+                <input type="number" name="qty" value="1" min="1" class="w-20 px-3 py-2 border rounded-lg" />
+                <button type="submit" class="btn-primary">Thêm vào giỏ</button>
+            </form>
+
+            <a asp-controller="Products" asp-action="Index" class="btn-secondary">← Quay lại sản phẩm</a>
+        </div>
+    </div>
+</section>

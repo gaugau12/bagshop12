@@ -1,0 +1,28 @@
+﻿@model ShopBags.Models.Product
+@{
+    ViewData["Title"] = "Xoá sản phẩm";
+    var img = !string.IsNullOrWhiteSpace(Model.ImageUrl) ? Model.ImageUrl : "/images/tote.png";
+}
+<section class="max-w-3xl mx-auto px-6 py-10">
+    <h1 class="text-2xl font-bold mb-6">Xoá sản phẩm #@Model.Id</h1>
+
+    <div class="bg-white p-6 rounded-xl shadow space-y-4">
+        <div class="flex gap-4 items-center">
+            <img src="@img" class="h-24 w-24 object-contain rounded border" />
+            <div>
+                <div class="font-semibold text-lg">@Model.Name</div>
+                <div class="text-slate-500">@Model.Price.ToString("N0")₫ • Tồn: @Model.Stock</div>
+            </div>
+        </div>
+        <p class="text-rose-600">Bạn có chắc muốn xoá sản phẩm này? Hành động không thể hoàn tác.</p>
+
+        <form asp-action="Delete" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="Id" />
+            <div class="flex items-center gap-3">
+                <button type="submit" class="px-4 py-2 rounded-lg bg-rose-600 text-white hover:bg-rose-700">Xoá</button>
+                <a asp-action="Index" class="px-4 py-2 rounded-lg bg-slate-200 hover:bg-slate-300">Huỷ</a>
+            </div>
+        </form>
+    </div>
+</section>

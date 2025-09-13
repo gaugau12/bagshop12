@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36310.24 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ShopBags", "ShopBags\ShopBags.csproj", "{9510B3A4-23CC-4CE4-81D8-D18223E4AACB}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{9510B3A4-23CC-4CE4-81D8-D18223E4AACB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9510B3A4-23CC-4CE4-81D8-D18223E4AACB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9510B3A4-23CC-4CE4-81D8-D18223E4AACB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9510B3A4-23CC-4CE4-81D8-D18223E4AACB}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {CC4A95C3-BB9B-437E-85EC-61E64CC06C50}
+	EndGlobalSection
+EndGlobal

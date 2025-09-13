@@ -1,0 +1,16 @@
+﻿@model ShopBags.Models.Product
+@{
+    ViewData["Title"] = "Sửa sản phẩm";
+}
+<section class="max-w-3xl mx-auto px-6 py-10">
+    <h1 class="text-2xl font-bold mb-6">Sửa sản phẩm #@Model.Id</h1>
+    <form asp-action="Edit" method="post" enctype="multipart/form-data" class="bg-white p-6 rounded-xl shadow space-y-6">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <partial name="_Form" model="Model" />
+        <div class="flex items-center gap-3">
+            <button type="submit" class="px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700">Cập nhật</button>
+            <a asp-action="Index" class="px-4 py-2 rounded-lg bg-slate-200 hover:bg-slate-300">Trở lại</a>
+        </div>
+    </form>
+</section>

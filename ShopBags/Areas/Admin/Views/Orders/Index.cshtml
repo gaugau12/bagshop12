@@ -1,0 +1,65 @@
+﻿@{
+    ViewData["Title"] = "Quản lý đơn hàng";
+    var items = (IEnumerable<dynamic>)ViewBag.Items;
+    string Badge(object s)
+    {
+        var st = s.ToString();
+        return st switch
+        {
+            "Pending" => "bg-amber-100 text-amber-700",
+            "Confirmed" => "bg-blue-100 text-blue-700",
+            "Shipping" => "bg-indigo-100 text-indigo-700",
+            "Completed" => "bg-emerald-100 text-emerald-700",
+            "Cancelled" => "bg-rose-100 text-rose-700",
+            _ => "bg-slate-100 text-slate-700"
+        };
+    }
+}
+<section class="max-w-6xl mx-auto px-6 py-10">
+    <div class="flex items-center justify-between mb-6">
+        <h1 class="text-2xl font-bold">Quản lý đơn hàng</h1>
+    </div>
+
+    @if (TempData["msg"] is string msg)
+    {
+        <div class="mb-4 p-3 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">@msg</div>
+    }
+
+    <div class="overflow-x-auto bg-white rounded-xl shadow">
+        <table class="min-w-full">
+            <thead>
+                <tr class="text-left text-sm text-slate-500 border-b">
+                    <th class="p-4">Mã</th>
+                    <th class="p-4">Khách hàng</th>
+                    <th class="p-4">SĐT</th>
+                    <th class="p-4">Thời gian</th>
+                    <th class="p-4">SL</th>
+                    <th class="p-4">Tổng</th>
+                    <th class="p-4">Trạng thái</th>
+                    <th class="p-4 text-right">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody class="text-sm">
+                @foreach (var o in items)
+                {
+                    <tr class="border-b last:border-none hover:bg-slate-50">
+                        <td class="p-4">#@o.Id</td>
+                        <td class="p-4">@o.CustomerName</td>
+                        <td class="p-4">@o.Phone</td>
+                        <td class="p-4">@((((DateTime)o.CreatedAt).ToLocalTime()).ToString("dd/MM/yyyy HH:mm"))</td>
+                        <td class="p-4">@o.Count</td>
+                        <td class="p-4">@(((decimal)o.Total).ToString("N0"))₫</td>
+                        <td class="p-4">
+                            <span class="px-2 py-1 rounded text-xs @Badge(o.Status)">@o.Status</span>
+                        </td>
+                        <td class="p-4">
+                            <div class="flex items-center gap-2 justify-end">
+                                <a asp-action="Details" asp-route-id="@o.Id" class="px-3 py-1.5 rounded bg-blue-600 text-white hover:bg-blue-700 text-xs">Xem</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

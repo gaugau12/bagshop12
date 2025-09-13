@@ -1,0 +1,63 @@
+﻿@{
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+@model ShopBags.Areas.Admin.Controllers.UserListVm
+@{
+    ViewData["Title"] = "Quản lý tài khoản";
+}
+
+<section class="max-w-6xl mx-auto px-6 py-8">
+    <h1 class="text-2xl font-bold mb-4">Quản lý tài khoản</h1>
+
+    <form method="get" class="mb-4 flex gap-2">
+        <input type="text" name="q" value="@Model.Query" placeholder="Tìm username/email"
+               class="px-3 py-2 border rounded w-64" />
+        <button class="px-4 py-2 bg-blue-600 text-white rounded">Tìm</button>
+    </form>
+
+    <div class="bg-white rounded-xl shadow">
+        <table class="min-w-full text-left">
+            <thead class="border-b">
+                <tr>
+                    <th class="py-3 px-4">ID</th>
+                    <th class="py-3 px-4">Username</th>
+                    <th class="py-3 px-4">Email</th>
+                    <th class="py-3 px-4">Role</th>
+                    <th class="py-3 px-4 text-right">Đơn</th>
+                    <th class="py-3 px-4 text-right">Xem</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var u in Model.Items)
+                {
+                    <tr class="border-b">
+                        <td class="py-2 px-4">@u.Id</td>
+                        <td class="py-2 px-4">@u.Username</td>
+                        <td class="py-2 px-4">@u.Email</td>
+                        <td class="py-2 px-4">@u.Role</td>
+                        <td class="py-2 px-4 text-right">@u.OrdersCount</td>
+                        <td class="py-2 px-4 text-right">
+                            <a asp-area="Admin" asp-controller="Users" asp-action="Details" asp-route-id="@u.Id"
+                               class="text-blue-600 hover:underline">Chi tiết</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (Model.TotalPages > 1)
+    {
+        <div class="mt-4 flex gap-2">
+            @for (var p = 1; p <= Model.TotalPages; p++)
+            {
+                var active = p == Model.Page
+                ? "bg-slate-900 text-white"
+                : "bg-white text-slate-700 border";
+                <a asp-area="Admin" asp-controller="Users" asp-action="Index"
+                   asp-route-page="@p" asp-route-q="@Model.Query"
+                   class="px-3 py-1 rounded @active">@p</a>
+            }
+        </div>
+    }
+</section>

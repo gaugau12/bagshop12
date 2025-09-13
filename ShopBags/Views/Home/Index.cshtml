@@ -1,0 +1,205 @@
+﻿@using ShopBags.Models
+@inject AppDbContext Db
+@{
+    ViewData["Title"] = "Trang chủ";
+
+    // Lấy dữ liệu động
+    var totalProducts = Db.Products.Count();
+    var featured = Db.Products
+        .OrderByDescending(p => p.Id)
+        .Take(3)
+        .ToList();
+
+    // Helper tạo slug
+    string ToSlug(string s)
+    {
+        if (string.IsNullOrWhiteSpace(s)) return "";
+        s = s.ToLowerInvariant();
+        s = System.Text.RegularExpressions.Regex.Replace(s, @"\s+", "-");
+        s = System.Text.RegularExpressions.Regex.Replace(s, @"[^a-z0-9\-]", "");
+        s = System.Text.RegularExpressions.Regex.Replace(s, @"\-{2,}", "-").Trim('-');
+        return s;
+    }
+}
+
+<!-- Hero -->
+<section class="bg-white shadow-sm">
+    <div class="max-w-6xl mx-auto px-6 py-12 grid md:grid-cols-2 gap-8 items-center">
+        <!-- Text -->
+        <div>
+            <h1 class="text-4xl font-bold text-blue-600 leading-snug">
+                Bộ sưu tập túi mới
+            </h1>
+            <p class="mt-3 text-gray-600">
+                Tote, đeo chéo, balo – tối giản, bền bỉ, giá tốt. 
+                <b>@totalProducts</b> sản phẩm đang bán tại BagShop.
+            </p>
+            <div class="mt-6 flex gap-4">
+                <a href="/Products" class="px-6 py-3 bg-blue-600 text-white font-medium rounded-lg shadow hover:bg-blue-700">
+                    Mua ngay
+                </a>
+                <a href="/Products" class="px-6 py-3 bg-blue-100 text-blue-600 font-medium rounded-lg hover:bg-blue-200">
+                    Xem nổi bật
+                </a>
+            </div>
+        </div>
+
+        <!-- Banner ngang auto chuyển (không cắt ảnh) -->
+        <div class="relative overflow-hidden rounded-lg shadow ring-1 ring-black/5 bg-white">
+            <!-- Spacer giữ tỉ lệ gần 4.8:1 (24/5) -->
+            <div class="aspect-[24/5]"></div>
+
+            <!-- Slides -->
+            <img src="/images/hero1.jpg"
+                 alt="Hero 1"
+                 class="hero-slide absolute inset-0 w-full h-full object-contain bg-white opacity-100 transition-opacity duration-700" />
+            <img src="/images/hero2.jpg"
+                 alt="Hero 2"
+                 class="hero-slide absolute inset-0 w-full h-full object-contain bg-white opacity-0 transition-opacity duration-700" />
+        </div>
+    </div>
+</section>
+
+<!-- Sản phẩm nổi bật -->
+<section class="max-w-6xl mx-auto px-6 py-12">
+    <div class="flex items-center justify-between mb-6">
+        <h2 class="text-2xl font-bold">Sản phẩm nổi bật</h2>
+        <a href="/Products" class="text-blue-600 hover:underline">Xem thêm →</a>
+    </div>
+
+    @if (featured.Any())
+    {
+        <div class="grid md:grid-cols-3 gap-6">
+            @foreach (var p in featured)
+            {
+                var img = !string.IsNullOrWhiteSpace(p.ImageUrl) ? p.ImageUrl : "/images/tote.png";
+                <div class="p-5 rounded-xl bg-white shadow hover:shadow-lg">
+                    <a asp-route="product-detail" asp-route-id="@p.Id" asp-route-slug="@ToSlug(p.Name)" class="block">
+                        <div class="aspect-[4/3] w-full overflow-hidden rounded-lg mb-4 bg-white">
+                            <img src="@img" alt="@p.Name" class="w-full h-full object-contain" />
+                        </div>
+                    </a>
+
+                    <span class="inline-block px-2 py-1 text-xs bg-blue-100 text-blue-600 rounded">Bag</span>
+
+                    <h3 class="mt-2 font-semibold">
+                        <a asp-route="product-detail" asp-route-id="@p.Id" asp-route-slug="@ToSlug(p.Name)" class="hover:underline">
+                            @p.Name
+                        </a>
+                    </h3>
+
+                    <p class="text-gray-500 text-sm">
+                        @(string.IsNullOrWhiteSpace(p.Description) ? "Sản phẩm của BagShop." : p.Description)
+                    </p>
+
+                    <div class="mt-3 flex items-center justify-between">
+                        <span class="text-yellow-500">★ 4.8</span>
+                        <span class="font-bold text-blue-600">@p.Price.ToString("N0")₫</span>
+                    </div>
+
+                    <div class="mt-3">
+                        <a asp-route="product-detail" asp-route-id="@p.Id" asp-route-slug="@ToSlug(p.Name)"
+                           class="btn-primary inline-block">
+                            Xem sản phẩm
+                        </a>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <!-- Fallback demo khi DB chưa có sản phẩm -->
+        <div class="grid md:grid-cols-3 gap-6">
+            <div class="p-5 rounded-xl bg-white shadow hover:shadow-lg">
+                <a asp-route="product-detail" asp-route-id="1" asp-route-slug="tui-tote-canvas" class="block">
+                    <div class="aspect-[4/3] w-full overflow-hidden rounded-lg mb-4 bg-white">
+                        <img src="/images/tote.png" alt="Tote" class="w-full h-full object-contain" />
+                    </div>
+                </a>
+                <span class="inline-block px-2 py-1 text-xs bg-blue-100 text-blue-600 rounded">Tote</span>
+                <h3 class="mt-2 font-semibold">
+                    <a asp-route="product-detail" asp-route-id="1" asp-route-slug="tui-tote-canvas" class="hover:underline">
+                        Túi Tote Canvas
+                    </a>
+                </h3>
+                <p class="text-gray-500 text-sm">Tối giản – bền bỉ – dễ phối đồ.</p>
+                <div class="mt-3 flex items-center justify-between">
+                    <span class="text-yellow-500">★ 4.8</span>
+                    <span class="font-bold text-blue-600">350.000₫</span>
+                </div>
+                <div class="mt-3">
+                    <a asp-route="product-detail" asp-route-id="1" asp-route-slug="tui-tote-canvas" class="btn-primary inline-block">
+                        Xem sản phẩm
+                    </a>
+                </div>
+            </div>
+
+            <div class="p-5 rounded-xl bg-white shadow hover:shadow-lg">
+                <a asp-route="product-detail" asp-route-id="2" asp-route-slug="tui-deo-cheo-mini" class="block">
+                    <div class="aspect-[4/3] w-full overflow-hidden rounded-lg mb-4 bg-white">
+                        <img src="/images/cross.png" alt="Cross" class="w-full h-full object-contain" />
+                    </div>
+                </a>
+                <span class="inline-block px-2 py-1 text-xs bg-indigo-100 text-indigo-600 rounded">Đeo chéo</span>
+                <h3 class="mt-2 font-semibold">
+                    <a asp-route="product-detail" asp-route-id="2" asp-route-slug="tui-deo-cheo-mini" class="hover:underline">
+                        Túi Đeo Chéo Mini
+                    </a>
+                </h3>
+                <p class="text-gray-500 text-sm">Nhỏ gọn – tiện lợi khi đi chơi.</p>
+                <div class="mt-3 flex items-center justify-between">
+                    <span class="text-yellow-500">★ 4.7</span>
+                    <span class="font-bold text-blue-600">280.000₫</span>
+                </div>
+                <div class="mt-3">
+                    <a asp-route="product-detail" asp-route-id="2" asp-route-slug="tui-deo-cheo-mini" class="btn-primary inline-block">
+                        Xem sản phẩm
+                    </a>
+                </div>
+            </div>
+
+            <div class="p-5 rounded-xl bg-white shadow hover:shadow-lg">
+                <a asp-route="product-detail" asp-route-id="3" asp-route-slug="balo-laptop-15-6" class="block">
+                    <div class="aspect-[4/3] w-full overflow-hidden rounded-lg mb-4 bg-white">
+                        <img src="/images/backpack.png" alt="Backpack" class="w-full h-full object-contain" />
+                    </div>
+                </a>
+                <span class="inline-block px-2 py-1 text-xs bg-green-100 text-green-600 rounded">Balo</span>
+                <h3 class="mt-2 font-semibold">
+                    <a asp-route="product-detail" asp-route-id="3" asp-route-slug="balo-laptop-15-6" class="hover:underline">
+                        Balo Laptop 15.6”
+                    </a>
+                </h3>
+                <p class="text-gray-500 text-sm">Nhiều ngăn – chống sốc – thời trang.</p>
+                <div class="mt-3 flex items-center justify-between">
+                    <span class="text-yellow-500">★ 4.9</span>
+                    <span class="font-bold text-blue-600">550.000₫</span>
+                </div>
+                <div class="mt-3">
+                    <a asp-route="product-detail" asp-route-id="3" asp-route-slug="balo-laptop-15-6" class="btn-primary inline-block">
+                        Xem sản phẩm
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+</section>
+
+@section Scripts {
+    <script>
+        (() => {
+          const slides = Array.from(document.querySelectorAll('.hero-slide'));
+          if (!slides.length) return;
+
+          let i = 0;
+          const show = idx => slides.forEach((s, k) => s.style.opacity = (k === idx ? 1 : 0));
+
+          show(0);
+          setInterval(() => {
+            i = (i + 1) % slides.length;
+            show(i);
+          }, 3500); // đổi ảnh mỗi 3.5 giây
+        })();
+    </script>
+}
